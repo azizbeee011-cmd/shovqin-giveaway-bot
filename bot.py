@@ -1,11 +1,7 @@
 
 import os
 import asyncio
-import random
-from collections import defaultdict
-
 from telegram import Update
-from telegram.constants import ParseMode
 from telegram.ext import (
     Application,
     CommandHandler,
@@ -16,13 +12,15 @@ from telegram.ext import (
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 
-messages = defaultdict(list)
+WAIT_TIME = 4 * 60 * 60
+STARTED_AT = None
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
-        "🎁 Shovqin Giveaway botiga xush kelibsiz!\n"
-        "Har 24 soatda 3 nafar g'olib aniqlanadi!"
+        "🎁 Shovqin Giveaway botiga xush kelibsiz!\n\n"
+        "⏰ Har 4 soatda 1 nafar g'olib aniqlanadi!\n"
+        "🏆 Har davrda 3-xabar egasi g'olib bo'ladi!"
     )
 
 
@@ -40,66 +38,60 @@ async def collect_messages(
     if not user or user.is_bot or not msg or not msg.text:
         return
 
-    messages[chat.id].append({
-        "user_id": user.id,
-        "name": user.full_name,
-        "text": msg.text
-    })
+    chats = context.application.bot_data["chats"]
+    now = asyncio.get_running_loop().time()
 
+    if chat.id not in chats:
+        chats[chat.id] = {
+            "deadline": STARTED_AT + WAIT_TIME,
+            "count": 0
+        }
 
-async def daily_giveaway(app):
-    while True:
-        await asyncio.sleep(86400)
+    state = chats[chat.id]
 
-        for chat_id, entries in list(messages.items()):
-            if not entries:
-                continue
+    # 4 soat hali tugamagan bo'lsa, xabar sanalmaydi
+    if now < state["deadline"]:
+        return
 
-            remaining = entries.copy()
-            winners = []
+    state["count"] += 1
 
-            while remaining and len(winners) < 3:
-                selected = random.choice(remaining)
-                winner_id = selected["user_id"]
+    print(
+        f"{chat.title}: {state['count']}-xabar"
+    )
 
-                winners.append(selected)
+    # Faqat 3-xabar egasi g'olib
+    if state["count"] != 3:
+        return
 
-                remaining = [
-                    item for item in remaining
-                    if item["user_id"] != winner_id
-                ]
+    text = (
+        "🎉 Tabriklaymiz!\n\n"
+        "🎁 Sen @Azizov_11 tomonidan Ayiqcha 🧸 yutib olding!\n\n"
+        "✅ Sovg‘a amalda.\n\n"
+        "🚨 Chatda faol bo‘ling va siz ham shunday "
+        "sovg‘alarni yutib olish imkoniyatiga ega bo‘ling!"
+    )
 
-            result = "🎉 <b>SHOVQIN GIVEAWAY!</b>\n\n"
-            result += "🏆 Bugungi g'oliblar:\n\n"
+    try:
+        await msg.reply_text(text)
 
-            for i, winner in enumerate(winners, 1):
-                result += (
-                    f"{i}. "
-                    f"<a href='tg://user?id={winner['user_id']}'>"
-                    f"{winner['name']}</a>\n"
-                )
+        print(f"G'olib: {user.full_name}")
 
-            result += "\n🎁 Barchani tabriklaymiz!"
+        # Keyingi 4 soatlik davr boshlanadi
+        state["count"] = 0
+        state["deadline"] = now + WAIT_TIME
 
-            await app.bot.send_message(
-                chat_id=chat_id,
-                text=result,
-                parse_mode=ParseMode.HTML
-            )
-
-            messages[chat_id] = []
+    except Exception as e:
+        print(f"Xabar yuborishda xato: {e}")
+        state["count"] = 2
 
 
 async def post_init(app):
-    app.bot_data["giveaway_task"] = asyncio.create_task(
-        daily_giveaway(app)
-    )
+    global STARTED_AT
 
+    STARTED_AT = asyncio.get_running_loop().time()
+    app.bot_data["chats"] = {}
 
-async def post_shutdown(app):
-    task = app.bot_data.get("giveaway_task")
-    if task:
-        task.cancel()
+    print("Shovqin Giveaway bot ishga tushdi!")
 
 
 def main():
@@ -110,19 +102,17 @@ def main():
         Application.builder()
         .token(BOT_TOKEN)
         .post_init(post_init)
-        .post_shutdown(post_shutdown)
         .build()
     )
 
     app.add_handler(CommandHandler("start", start))
+
     app.add_handler(
         MessageHandler(
             filters.TEXT & ~filters.COMMAND,
             collect_messages
         )
     )
-
-    print("Shovqin Giveaway bot ishga tushdi!")
 
     app.run_polling()
 
