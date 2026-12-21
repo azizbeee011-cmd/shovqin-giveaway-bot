@@ -1,11 +1,18 @@
 
+
 import os
 import asyncio
-from telegram import Update
+
+from telegram import (
+    Update,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+)
 from telegram.ext import (
     Application,
     CommandHandler,
     MessageHandler,
+    CallbackQueryHandler,
     ContextTypes,
     filters,
 )
@@ -15,12 +22,147 @@ BOT_TOKEN = os.getenv("BOT_TOKEN")
 WAIT_TIME = 4 * 60 * 60
 STARTED_AT = None
 
+LANGUAGES = {
+    "uz": {
+        "name": "🇺🇿 O‘zbekcha",
+        "welcome": (
+            "🎁 Shovqin Giveaway botiga xush kelibsiz!\n\n"
+            "⏰ Har 4 soatda 1 nafar g'olib aniqlanadi!\n"
+            "🏆 Har davrda 3-xabar egasi g'olib bo'ladi!"
+        ),
+        "winner": (
+            "🎉 Tabriklaymiz!\n\n"
+            "🎁 Sen @Azizov_11 tomonidan Ayiqcha 🧸 yutib olding!\n\n"
+            "✅ Sovg‘a amalda.\n\n"
+            "🚨 Chatda faol bo‘ling va siz ham shunday "
+            "sovg‘alarni yutib olish imkoniyatiga ega bo‘ling!"
+        ),
+        "change": "🌐 Tilni o‘zgartirish",
+        "selected": "✅ Til o‘zbek tiliga o‘zgartirildi!"
+    },
+
+    "ru": {
+        "name": "🇷🇺 Русский",
+        "welcome": (
+            "🎁 Добро пожаловать в Shovqin Giveaway!\n\n"
+            "⏰ Каждые 4 часа определяется 1 победитель!\n"
+            "🏆 Побеждает автор третьего сообщения каждого периода!"
+        ),
+        "winner": (
+            "🎉 Поздравляем!\n\n"
+            "🎁 Ты выиграл Мишку 🧸 от @Azizov_11!\n\n"
+            "✅ Подарок действителен.\n\n"
+            "🚨 Будь активным в чате и получай шанс выиграть подарки!"
+        ),
+        "change": "🌐 Изменить язык",
+        "selected": "✅ Язык изменён на русский!"
+    },
+
+    "en": {
+        "name": "🇬🇧 English",
+        "welcome": (
+            "🎁 Welcome to Shovqin Giveaway!\n\n"
+            "⏰ One winner is selected every 4 hours!\n"
+            "🏆 The author of the third message wins each round!"
+        ),
+        "winner": (
+            "🎉 Congratulations!\n\n"
+            "🎁 You won a Teddy Bear 🧸 from @Azizov_11!\n\n"
+            "✅ The gift is confirmed.\n\n"
+            "🚨 Stay active in the chat for a chance to win gifts!"
+        ),
+        "change": "🌐 Change language",
+        "selected": "✅ Language changed to English!"
+    },
+
+    "tr": {
+        "name": "🇹🇷 Türkçe",
+        "welcome": (
+            "🎁 Shovqin Giveaway'e hoş geldiniz!\n\n"
+            "⏰ Her 4 saatte 1 kazanan belirlenir!\n"
+            "🏆 Her turda üçüncü mesajın sahibi kazanır!"
+        ),
+        "winner": (
+            "🎉 Tebrikler!\n\n"
+            "🎁 @Azizov_11 tarafından bir Ayıcık 🧸 kazandın!\n\n"
+            "✅ Hediye onaylandı.\n\n"
+            "🚨 Sohbette aktif ol ve hediye kazanma şansını yakala!"
+        ),
+        "change": "🌐 Dili değiştir",
+        "selected": "✅ Dil Türkçe olarak değiştirildi!"
+    }
+}
+
+
+def language_keyboard():
+    return InlineKeyboardMarkup([
+        [
+            InlineKeyboardButton("🇺🇿 O‘zbekcha", callback_data="lang_uz"),
+            InlineKeyboardButton("🇷🇺 Русский", callback_data="lang_ru"),
+        ],
+        [
+            InlineKeyboardButton("🇬🇧 English", callback_data="lang_en"),
+            InlineKeyboardButton("🇹🇷 Türkçe", callback_data="lang_tr"),
+        ]
+    ])
+
+
+def main_keyboard(lang):
+    return InlineKeyboardMarkup([
+        [
+            InlineKeyboardButton(
+                LANGUAGES[lang]["change"],
+                callback_data="change_language"
+            )
+        ]
+    ])
+
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(
-        "🎁 Shovqin Giveaway botiga xush kelibsiz!\n\n"
-        "⏰ Har 4 soatda 1 nafar g'olib aniqlanadi!\n"
-        "🏆 Har davrda 3-xabar egasi g'olib bo'ladi!"
+    lang = context.user_data.get("lang", "uz")
+
+    await update.effective_message.reply_text(
+        "🌍 Tilni tanlang / Choose your language:",
+        reply_markup=language_keyboard()
+    )
+
+
+async def language_command(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE
+):
+    await update.effective_message.reply_text(
+        "🌍 Tilni tanlang:",
+        reply_markup=language_keyboard()
+    )
+
+
+async def language_callback(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE
+):
+    query = update.callback_query
+    await query.answer()
+
+    if query.data == "change_language":
+        await query.edit_message_text(
+            "🌍 Tilni tanlang / Choose your language:",
+            reply_markup=language_keyboard()
+        )
+        return
+
+    lang = query.data.replace("lang_", "")
+
+    if lang not in LANGUAGES:
+        return
+
+    context.user_data["lang"] = lang
+
+    await query.edit_message_text(
+        LANGUAGES[lang]["selected"]
+        + "\n\n"
+        + LANGUAGES[lang]["welcome"],
+        reply_markup=main_keyboard(lang)
     )
 
 
@@ -49,34 +191,25 @@ async def collect_messages(
 
     state = chats[chat.id]
 
-    # 4 soat hali tugamagan bo'lsa, xabar sanalmaydi
     if now < state["deadline"]:
         return
 
     state["count"] += 1
 
-    print(
-        f"{chat.title}: {state['count']}-xabar"
-    )
+    print(f"{chat.title}: {state['count']}-xabar")
 
-    # Faqat 3-xabar egasi g'olib
     if state["count"] != 3:
         return
 
-    text = (
-        "🎉 Tabriklaymiz!\n\n"
-        "🎁 Sen @Azizov_11 tomonidan Ayiqcha 🧸 yutib olding!\n\n"
-        "✅ Sovg‘a amalda.\n\n"
-        "🚨 Chatda faol bo‘ling va siz ham shunday "
-        "sovg‘alarni yutib olish imkoniyatiga ega bo‘ling!"
-    )
+    lang = context.application.user_data[user.id].get("lang", "uz")
+
+    winner_text = LANGUAGES[lang]["winner"]
 
     try:
-        await msg.reply_text(text)
+        await msg.reply_text(winner_text)
 
         print(f"G'olib: {user.full_name}")
 
-        # Keyingi 4 soatlik davr boshlanadi
         state["count"] = 0
         state["deadline"] = now + WAIT_TIME
 
@@ -106,6 +239,14 @@ def main():
     )
 
     app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("language", language_command))
+
+    app.add_handler(
+        CallbackQueryHandler(
+            language_callback,
+            pattern="^(lang_|change_language)"
+        )
+    )
 
     app.add_handler(
         MessageHandler(
