@@ -7,7 +7,6 @@ from telegram import (
     Update,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
-    ReplyKeyboardMarkup,
 )
 from telegram.ext import (
     ApplicationBuilder,
@@ -49,7 +48,10 @@ TEXTS = {
             "💬 Savol va mulohazalar uchun:\n"
             "@Azizov_11"
         ),
-        "stats": "👥 Botimizdan foydalangan foydalanuvchilar soni: {count}",
+        "stats": (
+            "👥 Botimizdan foydalangan "
+            "foydalanuvchilar soni: {count}"
+        ),
         "settings": "⚙️ Sozlamalar bo‘limi",
         "about_btn": "🎁 Konkurs haqida",
         "stats_btn": "👥 Statistika",
@@ -217,24 +219,28 @@ def user_count():
     return result[0]
 
 
-# KEYBOARDS
+# INLINE KEYBOARDS
 
 def language_keyboard():
     return InlineKeyboardMarkup([
         [
             InlineKeyboardButton(
-                "🇺🇿 O‘zbekcha", callback_data="lang_uz"
+                "🇺🇿 O‘zbekcha",
+                callback_data="lang_uz"
             ),
             InlineKeyboardButton(
-                "🇷🇺 Русский", callback_data="lang_ru"
+                "🇷🇺 Русский",
+                callback_data="lang_ru"
             ),
         ],
         [
             InlineKeyboardButton(
-                "🇬🇧 English", callback_data="lang_en"
+                "🇬🇧 English",
+                callback_data="lang_en"
             ),
             InlineKeyboardButton(
-                "🇹🇷 Türkçe", callback_data="lang_tr"
+                "🇹🇷 Türkçe",
+                callback_data="lang_tr"
             ),
         ],
     ])
@@ -243,15 +249,41 @@ def language_keyboard():
 def main_keyboard(lang):
     t = TEXTS[lang]
 
-    return ReplyKeyboardMarkup(
+    return InlineKeyboardMarkup([
         [
-            [t["about_btn"], t["stats_btn"]],
-            [t["settings_btn"]],
-            [t["language_btn"]],
+            InlineKeyboardButton(
+                t["about_btn"],
+                callback_data="about"
+            ),
+            InlineKeyboardButton(
+                t["stats_btn"],
+                callback_data="stats"
+            ),
         ],
-        resize_keyboard=True,
-        is_persistent=True
-    )
+        [
+            InlineKeyboardButton(
+                t["settings_btn"],
+                callback_data="settings"
+            ),
+        ],
+        [
+            InlineKeyboardButton(
+                t["language_btn"],
+                callback_data="change_language"
+            ),
+        ],
+    ])
+
+
+def back_keyboard(lang):
+    return InlineKeyboardMarkup([
+        [
+            InlineKeyboardButton(
+                TEXTS[lang]["back"],
+                callback_data="home"
+            )
+        ]
+    ])
 
 
 def settings_keyboard(lang):
@@ -295,7 +327,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
-# LANGUAGE
+# LANGUAGE COMMAND
 
 async def language_command(
     update: Update,
@@ -312,7 +344,7 @@ async def language_command(
     )
 
 
-# CALLBACKS
+# CALLBACK HANDLER
 
 async def callbacks(
     update: Update,
@@ -326,6 +358,7 @@ async def callbacks(
 
     save_user(user_id)
 
+    # LANGUAGE SELECTION
     if data.startswith("lang_"):
         lang = data.replace("lang_", "")
 
@@ -347,65 +380,44 @@ async def callbacks(
     lang = get_lang(user_id) or "uz"
     t = TEXTS[lang]
 
-    if data == "change_language":
+    # ABOUT
+    if data == "about":
         await query.edit_message_text(
-            t["choose"],
-            reply_markup=language_keyboard()
+            t["about"],
+            reply_markup=back_keyboard(lang)
         )
 
+    # STATISTICS
+    elif data == "stats":
+        await query.edit_message_text(
+            t["stats"].format(count=user_count()),
+            reply_markup=back_keyboard(lang)
+        )
+
+    # SETTINGS
     elif data == "settings":
         await query.edit_message_text(
             t["settings"],
             reply_markup=settings_keyboard(lang)
         )
 
+    # CHANGE LANGUAGE
+    elif data == "change_language":
+        await query.edit_message_text(
+            t["choose"],
+            reply_markup=language_keyboard()
+        )
+
+    # BACK TO MAIN MENU
     elif data == "home":
-        await query.message.reply_text(
+        await query.edit_message_text(
             t["welcome"],
             reply_markup=main_keyboard(lang)
         )
 
 
-# PRIVATE MENU
-
-async def menu_handler(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE
-):
-    user = update.effective_user
-    save_user(user.id)
-
-    lang = get_lang(user.id)
-
-    if lang is None:
-        await update.message.reply_text(
-            "🌐 Iltimos, avval tilni tanlang:",
-            reply_markup=language_keyboard()
-        )
-        return
-
-    t = TEXTS[lang]
-    message = update.message.text
-
-    if message == t["about_btn"]:
-        await update.message.reply_text(t["about"])
-
-    elif message == t["stats_btn"]:
-        await update.message.reply_text(
-            t["stats"].format(count=user_count())
-        )
-
-    elif message == t["settings_btn"]:
-        await update.message.reply_text(
-            t["settings"],
-            reply_markup=settings_keyboard(lang)
-        )
-
-    elif message == t["language_btn"]:
-        await update.message.reply_text(
-            t["choose"],
-            reply_markup=language_keyboard()
-        )
+# PRIVATE MENU TEXT IS NOT NEEDED
+# All menu actions are handled by inline buttons.
 
 
 # GIVEAWAY SYSTEM
@@ -452,7 +464,9 @@ async def collect_messages(
     lang = get_lang(user.id) or "uz"
 
     try:
-        await message.reply_text(TEXTS[lang]["winner"])
+        await message.reply_text(
+            TEXTS[lang]["winner"]
+        )
 
         chats[chat.id] = {
             "deadline": now + WAIT_TIME,
@@ -475,22 +489,18 @@ def main():
     app = ApplicationBuilder().token(BOT_TOKEN).build()
     app.bot_data["chats"] = {}
 
-    app.add_handler(CommandHandler("start", start))
-    app.add_handler(CommandHandler("language", language_command))
+    app.add_handler(
+        CommandHandler("start", start)
+    )
+
+    app.add_handler(
+        CommandHandler("language", language_command)
+    )
 
     app.add_handler(
         CallbackQueryHandler(
             callbacks,
-            pattern=r"^(lang_|change_language$|settings$|home$)"
-        )
-    )
-
-    app.add_handler(
-        MessageHandler(
-            filters.TEXT
-            & ~filters.COMMAND
-            & filters.ChatType.PRIVATE,
-            menu_handler
+            pattern=r"^(lang_(uz|ru|en|tr)|about|stats|settings|change_language|home)$"
         )
     )
 
@@ -513,5 +523,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-        
