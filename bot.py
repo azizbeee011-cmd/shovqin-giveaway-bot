@@ -62,9 +62,12 @@ TEXTS = {
         "change_language": "🌐 Tilni o‘zgartirish",
         "winner": (
             "🎉 Tabriklaymiz! 🎁\n"
-            "Sen @Azizov_11 tomonidan Ayiqcha 🧸 yutib olding!\n"
+            "Siz @Azizov_11 tomonidan Ayiqcha 🧸 yutib oldingiz!\n\n"
             "✅ Sovg‘a amalda.\n"
-            "💬 Savol va mulohazalar uchun: @Azizov_11"
+            "💬 Savol va mulohazalar uchun: @Azizov_11\n\n"
+            "‼️ Chatda xabarlar yozing va siz ham ayiqcha "
+            "yutib olish imkoniyatiga ega bo‘ling! 🧸\n\n"
+            "✅ Bu yerda sizning reklamangiz bo‘lishi mumkin edi ✅"
         ),
     },
 
@@ -93,9 +96,12 @@ TEXTS = {
         "change_language": "🌐 Изменить язык",
         "winner": (
             "🎉 Поздравляем! 🎁\n"
-            "Ты выиграл Мишку 🧸 от @Azizov_11!\n"
+            "Вы выиграли Мишку 🧸 от @Azizov_11!\n\n"
             "✅ Подарок действителен.\n"
-            "💬 Вопросы и предложения: @Azizov_11"
+            "💬 Вопросы и предложения: @Azizov_11\n\n"
+            "‼️ Пишите сообщения в чате, и у вас тоже "
+            "появится возможность выиграть мишку! 🧸\n\n"
+            "✅ Здесь могла быть ваша реклама ✅"
         ),
     },
 
@@ -124,9 +130,12 @@ TEXTS = {
         "change_language": "🌐 Change language",
         "winner": (
             "🎉 Congratulations! 🎁\n"
-            "You won a Teddy Bear 🧸 from @Azizov_11!\n"
+            "You won a Teddy Bear 🧸 from @Azizov_11!\n\n"
             "✅ Your gift is confirmed.\n"
-            "💬 Questions and suggestions: @Azizov_11"
+            "💬 Questions and suggestions: @Azizov_11\n\n"
+            "‼️ Send messages in the chat for a chance "
+            "to win a teddy bear! 🧸\n\n"
+            "✅ Your advertisement could be here ✅"
         ),
     },
 
@@ -155,9 +164,12 @@ TEXTS = {
         "change_language": "🌐 Dili değiştir",
         "winner": (
             "🎉 Tebrikler! 🎁\n"
-            "@Azizov_11 tarafından bir Ayıcık 🧸 kazandın!\n"
-            "✅ Hediyen onaylandı.\n"
-            "💬 Sorular ve öneriler: @Azizov_11"
+            "@Azizov_11 tarafından bir Ayıcık 🧸 kazandınız!\n\n"
+            "✅ Hediyeniz onaylandı.\n"
+            "💬 Sorular ve öneriler: @Azizov_11\n\n"
+            "‼️ Sohbette mesajlar yazın ve siz de "
+            "oyuncak ayı kazanma şansı yakalayın! 🧸\n\n"
+            "✅ Burada reklamınız olabilirdi ✅"
         ),
     },
 }
