@@ -1,12 +1,15 @@
 
 import os
-import asyncio
+import time
 import sqlite3
-
-from datetime import datetime
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram import (
+    Update,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    ReplyKeyboardMarkup,
+)
 from telegram.ext import (
-    Application,
+    ApplicationBuilder,
     CommandHandler,
     MessageHandler,
     CallbackQueryHandler,
@@ -15,239 +18,261 @@ from telegram.ext import (
 )
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
-DB = os.getenv("DB_PATH", "shovqin.db")
+DB_PATH = os.getenv("DB_PATH", "shovqin.db")
 
 WAIT_TIME = 4 * 60 * 60
-STARTED_AT = None
+STARTED_AT = time.monotonic()
+
+LANGUAGES = {
+    "uz": "🇺🇿 O‘zbekcha",
+    "ru": "🇷🇺 Русский",
+    "en": "🇬🇧 English",
+    "tr": "🇹🇷 Türkçe",
+}
+
+TEXTS = {
+    "uz": {
+        "welcome": (
+            "💙 SHOVQIN GIVEAWAY\n\n"
+            "🎁 Shovqin Giveaway botiga xush kelibsiz!\n\n"
+            "💬 Savol va mulohazalar uchun:\n"
+            "@Azizov_11"
+        ),
+        "choose": "🌐 Iltimos, tilni tanlang:",
+        "selected": "✅ Til o‘zgartirildi!",
+        "about": (
+            "🎁 KONKURS HAQIDA\n\n"
+            "⏰ Har 4 soatda 3-xabar muallifi g‘olib bo‘ladi!\n\n"
+            "💬 Savol va mulohazalar uchun:\n"
+            "@Azizov_11"
+        ),
+        "stats": "👥 Botimizdan foydalangan foydalanuvchilar soni: {count}",
+        "settings": "⚙️ Sozlamalar bo‘limi",
+        "about_btn": "🎁 Konkurs haqida",
+        "stats_btn": "👥 Statistika",
+        "settings_btn": "⚙️ Sozlamalar",
+        "language_btn": "🌐 Tilni o‘zgartirish",
+        "back": "🔙 Orqaga",
+        "change_language": "🌐 Tilni o‘zgartirish",
+        "winner": (
+            "🎉 Tabriklaymiz! 🎁\n"
+            "Sen @Azizov_11 tomonidan Ayiqcha 🧸 yutib olding!\n"
+            "✅ Sovg‘a amalda.\n"
+            "💬 Savol va mulohazalar uchun: @Azizov_11"
+        ),
+    },
+
+    "ru": {
+        "welcome": (
+            "💙 SHOVQIN GIVEAWAY\n\n"
+            "🎁 Добро пожаловать в Shovqin Giveaway!\n\n"
+            "💬 Вопросы и предложения:\n"
+            "@Azizov_11"
+        ),
+        "choose": "🌐 Пожалуйста, выберите язык:",
+        "selected": "✅ Язык изменён!",
+        "about": (
+            "🎁 О КОНКУРСЕ\n\n"
+            "⏰ Каждые 4 часа побеждает автор третьего сообщения!\n\n"
+            "💬 Вопросы и предложения:\n"
+            "@Azizov_11"
+        ),
+        "stats": "👥 Количество пользователей бота: {count}",
+        "settings": "⚙️ Раздел настроек",
+        "about_btn": "🎁 О конкурсе",
+        "stats_btn": "👥 Статистика",
+        "settings_btn": "⚙️ Настройки",
+        "language_btn": "🌐 Изменить язык",
+        "back": "🔙 Назад",
+        "change_language": "🌐 Изменить язык",
+        "winner": (
+            "🎉 Поздравляем! 🎁\n"
+            "Ты выиграл Мишку 🧸 от @Azizov_11!\n"
+            "✅ Подарок действителен.\n"
+            "💬 Вопросы и предложения: @Azizov_11"
+        ),
+    },
+
+    "en": {
+        "welcome": (
+            "💙 SHOVQIN GIVEAWAY\n\n"
+            "🎁 Welcome to Shovqin Giveaway!\n\n"
+            "💬 Questions and suggestions:\n"
+            "@Azizov_11"
+        ),
+        "choose": "🌐 Please choose your language:",
+        "selected": "✅ Language changed!",
+        "about": (
+            "🎁 ABOUT THE GIVEAWAY\n\n"
+            "⏰ Every 4 hours, the author of the third message wins!\n\n"
+            "💬 Questions and suggestions:\n"
+            "@Azizov_11"
+        ),
+        "stats": "👥 Total bot users: {count}",
+        "settings": "⚙️ Settings section",
+        "about_btn": "🎁 About giveaway",
+        "stats_btn": "👥 Statistics",
+        "settings_btn": "⚙️ Settings",
+        "language_btn": "🌐 Change language",
+        "back": "🔙 Back",
+        "change_language": "🌐 Change language",
+        "winner": (
+            "🎉 Congratulations! 🎁\n"
+            "You won a Teddy Bear 🧸 from @Azizov_11!\n"
+            "✅ Your gift is confirmed.\n"
+            "💬 Questions and suggestions: @Azizov_11"
+        ),
+    },
+
+    "tr": {
+        "welcome": (
+            "💙 SHOVQIN GIVEAWAY\n\n"
+            "🎁 Shovqin Giveaway botuna hoş geldiniz!\n\n"
+            "💬 Sorular ve öneriler:\n"
+            "@Azizov_11"
+        ),
+        "choose": "🌐 Lütfen dilinizi seçin:",
+        "selected": "✅ Dil değiştirildi!",
+        "about": (
+            "🎁 ÇEKİLİŞ HAKKINDA\n\n"
+            "⏰ Her 4 saatte bir üçüncü mesajın sahibi kazanır!\n\n"
+            "💬 Sorular ve öneriler:\n"
+            "@Azizov_11"
+        ),
+        "stats": "👥 Bot kullanıcılarının sayısı: {count}",
+        "settings": "⚙️ Ayarlar bölümü",
+        "about_btn": "🎁 Çekiliş hakkında",
+        "stats_btn": "👥 İstatistikler",
+        "settings_btn": "⚙️ Ayarlar",
+        "language_btn": "🌐 Dili değiştir",
+        "back": "🔙 Geri",
+        "change_language": "🌐 Dili değiştir",
+        "winner": (
+            "🎉 Tebrikler! 🎁\n"
+            "@Azizov_11 tarafından bir Ayıcık 🧸 kazandın!\n"
+            "✅ Hediyen onaylandı.\n"
+            "💬 Sorular ve öneriler: @Azizov_11"
+        ),
+    },
+}
 
 
-# =============== DATABASE ===============
-
-def connect_db():
-    return sqlite3.connect(DB)
-
+# DATABASE
 
 def init_db():
-    with connect_db() as con:
-        con.execute("""
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS users (
                 user_id INTEGER PRIMARY KEY,
                 lang TEXT DEFAULT NULL
             )
         """)
+        conn.commit()
 
 
 def save_user(user_id):
-    with connect_db() as con:
-        con.execute(
-            "INSERT OR IGNORE INTO users (user_id, lang) VALUES (?, NULL)",
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.execute(
+            "INSERT OR IGNORE INTO users (user_id) VALUES (?)",
             (user_id,)
         )
+        conn.commit()
 
 
 def get_lang(user_id):
-    with connect_db() as con:
-        row = con.execute(
+    with sqlite3.connect(DB_PATH) as conn:
+        result = conn.execute(
             "SELECT lang FROM users WHERE user_id = ?",
             (user_id,)
         ).fetchone()
 
-    return row[0] if row and row[0] in LANG else None
+    if result and result[0] in LANGUAGES:
+        return result[0]
+
+    return None
 
 
 def set_lang(user_id, lang):
-    with connect_db() as con:
-        con.execute(
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.execute(
+            "INSERT OR IGNORE INTO users (user_id) VALUES (?)",
+            (user_id,)
+        )
+        conn.execute(
             "UPDATE users SET lang = ? WHERE user_id = ?",
             (lang, user_id)
         )
+        conn.commit()
 
 
 def user_count():
-    with connect_db() as con:
-        return con.execute(
+    with sqlite3.connect(DB_PATH) as conn:
+        result = conn.execute(
             "SELECT COUNT(*) FROM users"
-        ).fetchone()[0]
+        ).fetchone()
+
+    return result[0]
 
 
-# =============== LANGUAGES ===============
-
-LANG = {
-    "uz": {
-        "choose": "🌍 Tilni tanlang:",
-        "selected": "✅ Til o‘zbek tiliga o‘zgartirildi!",
-        "welcome": (
-            "🩵 SHOVQIN GIVEAWAY\n\n"
-            "🎁 Shovqin Giveaway botiga xush kelibsiz!\n"
-            "Faol bo‘ling va ajoyib sovg‘alarni yutib oling!\n\n"
-            "💬 Savol va mulohazalar uchun:\n@Azizov_11"
-        ),
-        "about": (
-            "🎁 KONKURS HAQIDA\n\n"
-            "⏰ Har 4 soatda 1 nafar g‘olib aniqlanadi.\n"
-            "🏆 Har davrda uchinchi xabar egasi g‘olib bo‘ladi.\n\n"
-            "💬 Savol va mulohazalar uchun: @Azizov_11"
-        ),
-        "stats": "📊 BOT STATISTIKASI\n\n👥 Bot foydalanuvchilari: {count} ta",
-        "settings": "⚙️ SOZLAMALAR\n\nBu yerda bot tilini o‘zgartirishingiz mumkin.",
-        "about_btn": "🎁 Konkurs haqida",
-        "stats_btn": "👥 Statistika",
-        "settings_btn": "⚙️ Sozlamalar",
-        "language": "🌐 Tilni o‘zgartirish",
-        "back": "🔙 Bosh menyu",
-        "winner": (
-            "🎉 Tabriklaymiz!\n\n"
-            "🎁 Sen @Azizov_11 tomonidan Ayiqcha 🧸 yutib olding!\n\n"
-            "✅ Sovg‘a amalda.\n\n"
-            "🚨 Chatda faol bo‘ling va siz ham sovg‘alar yutib oling!\n\n"
-            "💬 Savol va mulohazalar uchun: @Azizov_11"
-        )
-    },
-
-    "ru": {
-        "choose": "🌍 Выберите язык:",
-        "selected": "✅ Язык изменён на русский!",
-        "welcome": (
-            "🩵 SHOVQIN GIVEAWAY\n\n"
-            "🎁 Добро пожаловать в Shovqin Giveaway!\n"
-            "Будь активным и выигрывай подарки!\n\n"
-            "💬 Вопросы и предложения: @Azizov_11"
-        ),
-        "about": (
-            "🎁 О КОНКУРСЕ\n\n"
-            "⏰ Каждые 4 часа определяется 1 победитель.\n"
-            "🏆 Побеждает автор третьего сообщения каждого периода.\n\n"
-            "💬 Вопросы и предложения: @Azizov_11"
-        ),
-        "stats": "📊 СТАТИСТИКА БОТА\n\n👥 Пользователей: {count}",
-        "settings": "⚙️ НАСТРОЙКИ\n\nЗдесь можно изменить язык бота.",
-        "about_btn": "🎁 О конкурсе",
-        "stats_btn": "👥 Статистика",
-        "settings_btn": "⚙️ Настройки",
-        "language": "🌐 Изменить язык",
-        "back": "🔙 Главное меню",
-        "winner": (
-            "🎉 ПОЗДРАВЛЯЕМ!\n\n"
-            "🎁 Ты выиграл Мишку 🧸 от @Azizov_11!\n\n"
-            "✅ Подарок подтверждён.\n\n"
-            "🚨 Будь активным в чате и выигрывай подарки!\n\n"
-            "💬 Вопросы и предложения: @Azizov_11"
-        )
-    },
-
-    "en": {
-        "choose": "🌍 Choose your language:",
-        "selected": "✅ Language changed to English!",
-        "welcome": (
-            "🩵 SHOVQIN GIVEAWAY\n\n"
-            "🎁 Welcome to Shovqin Giveaway!\n"
-            "Stay active and win amazing gifts!\n\n"
-            "💬 Questions and suggestions: @Azizov_11"
-        ),
-        "about": (
-            "🎁 ABOUT THE GIVEAWAY\n\n"
-            "⏰ One winner is selected every 4 hours.\n"
-            "🏆 The author of the third message wins each round.\n\n"
-            "💬 Questions and suggestions: @Azizov_11"
-        ),
-        "stats": "📊 BOT STATISTICS\n\n👥 Total users: {count}",
-        "settings": "⚙️ SETTINGS\n\nYou can change the bot language here.",
-        "about_btn": "🎁 About giveaway",
-        "stats_btn": "👥 Statistics",
-        "settings_btn": "⚙️ Settings",
-        "language": "🌐 Change language",
-        "back": "🔙 Main menu",
-        "winner": (
-            "🎉 CONGRATULATIONS!\n\n"
-            "🎁 You won a Teddy Bear 🧸 from @Azizov_11!\n\n"
-            "✅ Your gift is confirmed.\n\n"
-            "🚨 Stay active in the chat for more chances to win!\n\n"
-            "💬 Questions and suggestions: @Azizov_11"
-        )
-    },
-
-    "tr": {
-        "choose": "🌍 Dilinizi seçin:",
-        "selected": "✅ Dil Türkçe olarak değiştirildi!",
-        "welcome": (
-            "🩵 SHOVQIN GIVEAWAY\n\n"
-            "🎁 Shovqin Giveaway'e hoş geldiniz!\n"
-            "Aktif olun ve harika hediyeler kazanın!\n\n"
-            "💬 Soru ve öneriler: @Azizov_11"
-        ),
-        "about": (
-            "🎁 ÇEKİLİŞ HAKKINDA\n\n"
-            "⏰ Her 4 saatte 1 kazanan belirlenir.\n"
-            "🏆 Her turda üçüncü mesajın sahibi kazanır.\n\n"
-            "💬 Soru ve öneriler: @Azizov_11"
-        ),
-        "stats": "📊 BOT İSTATİSTİKLERİ\n\n👥 Toplam kullanıcı: {count}",
-        "settings": "⚙️ AYARLAR\n\nBuradan botun dilini değiştirebilirsiniz.",
-        "about_btn": "🎁 Çekiliş hakkında",
-        "stats_btn": "👥 İstatistikler",
-        "settings_btn": "⚙️ Ayarlar",
-        "language": "🌐 Dili değiştir",
-        "back": "🔙 Ana menü",
-        "winner": (
-            "🎉 TEBRİKLER!\n\n"
-            "🎁 @Azizov_11 tarafından bir Ayıcık 🧸 kazandın!\n\n"
-            "✅ Hediyen onaylandı.\n\n"
-            "🚨 Sohbette aktif ol ve hediye kazanma şansını yakala!\n\n"
-            "💬 Soru ve öneriler: @Azizov_11"
-        )
-    }
-}
-
-
-# =============== KEYBOARDS ===============
+# KEYBOARDS
 
 def language_keyboard():
     return InlineKeyboardMarkup([
         [
             InlineKeyboardButton("🇺🇿 O‘zbekcha", callback_data="lang_uz"),
-            InlineKeyboardButton("🇷🇺 Русский", callback_data="lang_ru")
+            InlineKeyboardButton("🇷🇺 Русский", callback_data="lang_ru"),
         ],
         [
             InlineKeyboardButton("🇬🇧 English", callback_data="lang_en"),
-            InlineKeyboardButton("🇹🇷 Türkçe", callback_data="lang_tr")
-        ]
+            InlineKeyboardButton("🇹🇷 Türkçe", callback_data="lang_tr"),
+        ],
     ])
 
 
 def main_keyboard(lang):
-    t = LANG[lang]
+    t = TEXTS[lang]
+
+    return ReplyKeyboardMarkup(
+        [
+            [t["about_btn"], t["stats_btn"]],
+            [t["settings_btn"]],
+            [t["language_btn"]],
+        ],
+        resize_keyboard=True
+    )
+
+
+def settings_keyboard(lang):
+    t = TEXTS[lang]
 
     return InlineKeyboardMarkup([
         [
             InlineKeyboardButton(
-                t["about_btn"], callback_data="about"
-            ),
-            InlineKeyboardButton(
-                t["stats_btn"], callback_data="stats"
+                t["change_language"],
+                callback_data="change_language"
             )
         ],
         [
             InlineKeyboardButton(
-                t["settings_btn"], callback_data="settings"
+                t["back"],
+                callback_data="home"
             )
         ],
+    ])
+
+
+def back_keyboard(lang):
+    return InlineKeyboardMarkup([
         [
             InlineKeyboardButton(
-                t["language"], callback_data="change_language"
+                TEXTS[lang]["back"],
+                callback_data="home"
             )
         ]
     ])
 
 
-def back_keyboard(lang):
-    return InlineKeyboardMarkup([[
-        InlineKeyboardButton(
-            LANG[lang]["back"], callback_data="home"
-        )
-    ]])
-
-
-# =============== START ===============
+# START
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user = update.effective_user
@@ -255,67 +280,75 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     lang = get_lang(user.id)
 
-    if not lang:
-        await update.effective_message.reply_text(
-            LANG["uz"]["choose"],
+    if lang is None:
+        await update.message.reply_text(
+            "🌐 Iltimos, tilni tanlang / Пожалуйста, выберите язык:",
             reply_markup=language_keyboard()
         )
         return
 
-    await update.effective_message.reply_text(
-        LANG[lang]["welcome"],
+    await update.message.reply_text(
+        TEXTS[lang]["welcome"],
         reply_markup=main_keyboard(lang)
     )
 
 
-async def language_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+# LANGUAGE COMMAND
+
+async def language_command(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE
+):
     user = update.effective_user
     save_user(user.id)
 
-    await update.effective_message.reply_text(
-        LANG[get_lang(user.id) or "uz"]["choose"],
+    lang = get_lang(user.id) or "uz"
+
+    await update.message.reply_text(
+        TEXTS[lang]["choose"],
         reply_markup=language_keyboard()
     )
 
 
-# =============== BUTTON HANDLER ===============
+# CALLBACK BUTTONS
 
-async def buttons(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def callbacks(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE
+):
     query = update.callback_query
     await query.answer()
 
-    user = query.from_user
-    save_user(user.id)
-
+    user_id = query.from_user.id
     data = query.data
+
+    save_user(user_id)
 
     if data.startswith("lang_"):
         lang = data.replace("lang_", "")
 
-        if lang not in LANG:
+        if lang not in LANGUAGES:
             return
 
-        set_lang(user.id, lang)
+        set_lang(user_id, lang)
 
         await query.edit_message_text(
-            LANG[lang]["selected"] + "\n\n" + LANG[lang]["welcome"],
+            TEXTS[lang]["selected"]
+        )
+
+        await query.message.reply_text(
+            TEXTS[lang]["welcome"],
             reply_markup=main_keyboard(lang)
         )
         return
 
-    lang = get_lang(user.id) or "uz"
-    t = LANG[lang]
+    lang = get_lang(user_id) or "uz"
+    t = TEXTS[lang]
 
     if data == "change_language":
         await query.edit_message_text(
             t["choose"],
             reply_markup=language_keyboard()
-        )
-
-    elif data == "home":
-        await query.edit_message_text(
-            t["welcome"],
-            reply_markup=main_keyboard(lang)
         )
 
     elif data == "about":
@@ -333,46 +366,84 @@ async def buttons(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif data == "settings":
         await query.edit_message_text(
             t["settings"],
-            reply_markup=InlineKeyboardMarkup([
-                [
-                    InlineKeyboardButton(
-                        t["language"],
-                        callback_data="change_language"
-                    )
-                ],
-                [
-                    InlineKeyboardButton(
-                        t["back"],
-                        callback_data="home"
-                    )
-                ]
-            ])
+            reply_markup=settings_keyboard(lang)
+        )
+
+    elif data == "home":
+        await query.message.reply_text(
+            t["welcome"],
+            reply_markup=main_keyboard(lang)
         )
 
 
-# =============== GIVEAWAY ===============
+# MENU TEXT HANDLER
+
+async def menu_handler(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE
+):
+    user = update.effective_user
+    save_user(user.id)
+
+    lang = get_lang(user.id)
+
+    if lang is None:
+        await update.message.reply_text(
+            "🌐 Iltimos, avval tilni tanlang:",
+            reply_markup=language_keyboard()
+        )
+        return
+
+    t = TEXTS[lang]
+    message = update.message.text
+
+    if message == t["about_btn"]:
+        await update.message.reply_text(t["about"])
+
+    elif message == t["stats_btn"]:
+        await update.message.reply_text(
+            t["stats"].format(count=user_count())
+        )
+
+    elif message == t["settings_btn"]:
+        await update.message.reply_text(
+            t["settings"],
+            reply_markup=settings_keyboard(lang)
+        )
+
+    elif message == t["language_btn"]:
+        await update.message.reply_text(
+            t["choose"],
+            reply_markup=language_keyboard()
+        )
+
+
+# GIVEAWAY SYSTEM
 
 async def collect_messages(
     update: Update,
     context: ContextTypes.DEFAULT_TYPE
 ):
+    message = update.effective_message
     chat = update.effective_chat
     user = update.effective_user
-    msg = update.effective_message
 
-    if not chat or chat.type not in ("group", "supergroup"):
+    if not message or not user or user.is_bot:
         return
 
-    if not user or user.is_bot or not msg or not msg.text:
+    if chat.type not in ("group", "supergroup"):
         return
 
-    chats = context.application.bot_data["chats"]
-    now = asyncio.get_running_loop().time()
+    if not message.text:
+        return
+
+    chats = context.application.bot_data.setdefault("chats", {})
+    now = time.monotonic()
 
     if chat.id not in chats:
         chats[chat.id] = {
             "deadline": STARTED_AT + WAIT_TIME,
-            "count": 0
+            "count": 0,
         }
 
     state = chats[chat.id]
@@ -382,65 +453,61 @@ async def collect_messages(
 
     state["count"] += 1
 
-    print(f"{chat.title}: {state['count']}-xabar")
-
-    if state["count"] != 3:
+    if state["count"] < 3:
         return
 
     lang = get_lang(user.id) or "uz"
 
     try:
-        await msg.reply_text(LANG[lang]["winner"])
+        await message.reply_text(TEXTS[lang]["winner"])
 
-        print(f"G'olib: {user.full_name}")
+        chats[chat.id] = {
+            "deadline": now + WAIT_TIME,
+            "count": 0,
+        }
 
-        state["count"] = 0
-        state["deadline"] = now + WAIT_TIME
-
-    except Exception as e:
-        print(f"Xabar yuborishda xato: {e}")
+    except Exception as error:
+        print("Winner message error:", error)
         state["count"] = 2
 
 
-# =============== BOT STARTUP ===============
-
-async def post_init(app):
-    global STARTED_AT
-
-    init_db()
-    STARTED_AT = asyncio.get_running_loop().time()
-    app.bot_data["chats"] = {}
-
-    print("Shovqin Giveaway 2.0 ishga tushdi!")
-
+# MAIN
 
 def main():
     if not BOT_TOKEN:
         raise ValueError("BOT_TOKEN topilmadi!")
 
-    app = (
-        Application.builder()
-        .token(BOT_TOKEN)
-        .post_init(post_init)
-        .build()
-    )
+    init_db()
+
+    app = ApplicationBuilder().token(BOT_TOKEN).build()
+    app.bot_data["chats"] = {}
 
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("language", language_command))
 
     app.add_handler(
         CallbackQueryHandler(
-            buttons,
-            pattern="^(lang_|change_language$|about$|stats$|settings$|home$)"
+            callbacks,
+            pattern=r"^(lang_|change_language$|about$|stats$|settings$|home$)"
         )
     )
 
     app.add_handler(
         MessageHandler(
-            filters.TEXT & ~filters.COMMAND,
+            filters.TEXT & ~filters.COMMAND & filters.ChatType.PRIVATE,
+            menu_handler
+        )
+    )
+
+    app.add_handler(
+        MessageHandler(
+            filters.TEXT & ~filters.COMMAND
+            & (filters.ChatType.GROUP | filters.ChatType.SUPERGROUP),
             collect_messages
         )
     )
+
+    print("SHOVQIN GIVEAWAY BOT ISHGA TUSHDI!")
 
     app.run_polling()
 
