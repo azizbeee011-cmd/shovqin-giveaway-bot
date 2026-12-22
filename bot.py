@@ -2,6 +2,7 @@
 import os
 import time
 import sqlite3
+
 from telegram import (
     Update,
     InlineKeyboardButton,
@@ -23,12 +24,14 @@ DB_PATH = os.getenv("DB_PATH", "shovqin.db")
 WAIT_TIME = 4 * 60 * 60
 STARTED_AT = time.monotonic()
 
+
 LANGUAGES = {
     "uz": "🇺🇿 O‘zbekcha",
     "ru": "🇷🇺 Русский",
     "en": "🇬🇧 English",
     "tr": "🇹🇷 Türkçe",
 }
+
 
 TEXTS = {
     "uz": {
@@ -219,12 +222,20 @@ def user_count():
 def language_keyboard():
     return InlineKeyboardMarkup([
         [
-            InlineKeyboardButton("🇺🇿 O‘zbekcha", callback_data="lang_uz"),
-            InlineKeyboardButton("🇷🇺 Русский", callback_data="lang_ru"),
+            InlineKeyboardButton(
+                "🇺🇿 O‘zbekcha", callback_data="lang_uz"
+            ),
+            InlineKeyboardButton(
+                "🇷🇺 Русский", callback_data="lang_ru"
+            ),
         ],
         [
-            InlineKeyboardButton("🇬🇧 English", callback_data="lang_en"),
-            InlineKeyboardButton("🇹🇷 Türkçe", callback_data="lang_tr"),
+            InlineKeyboardButton(
+                "🇬🇧 English", callback_data="lang_en"
+            ),
+            InlineKeyboardButton(
+                "🇹🇷 Türkçe", callback_data="lang_tr"
+            ),
         ],
     ])
 
@@ -238,7 +249,8 @@ def main_keyboard(lang):
             [t["settings_btn"]],
             [t["language_btn"]],
         ],
-        resize_keyboard=True
+        resize_keyboard=True,
+        is_persistent=True
     )
 
 
@@ -261,17 +273,6 @@ def settings_keyboard(lang):
     ])
 
 
-def back_keyboard(lang):
-    return InlineKeyboardMarkup([
-        [
-            InlineKeyboardButton(
-                TEXTS[lang]["back"],
-                callback_data="home"
-            )
-        ]
-    ])
-
-
 # START
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -282,7 +283,8 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     if lang is None:
         await update.message.reply_text(
-            "🌐 Iltimos, tilni tanlang / Пожалуйста, выберите язык:",
+            "🌐 Iltimos, tilni tanlang / "
+            "Пожалуйста, выберите язык:",
             reply_markup=language_keyboard()
         )
         return
@@ -293,7 +295,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
-# LANGUAGE COMMAND
+# LANGUAGE
 
 async def language_command(
     update: Update,
@@ -310,7 +312,7 @@ async def language_command(
     )
 
 
-# CALLBACK BUTTONS
+# CALLBACKS
 
 async def callbacks(
     update: Update,
@@ -351,18 +353,6 @@ async def callbacks(
             reply_markup=language_keyboard()
         )
 
-    elif data == "about":
-        await query.edit_message_text(
-            t["about"],
-            reply_markup=back_keyboard(lang)
-        )
-
-    elif data == "stats":
-        await query.edit_message_text(
-            t["stats"].format(count=user_count()),
-            reply_markup=back_keyboard(lang)
-        )
-
     elif data == "settings":
         await query.edit_message_text(
             t["settings"],
@@ -376,7 +366,7 @@ async def callbacks(
         )
 
 
-# MENU TEXT HANDLER
+# PRIVATE MENU
 
 async def menu_handler(
     update: Update,
@@ -437,7 +427,10 @@ async def collect_messages(
     if not message.text:
         return
 
-    chats = context.application.bot_data.setdefault("chats", {})
+    chats = context.application.bot_data.setdefault(
+        "chats", {}
+    )
+
     now = time.monotonic()
 
     if chat.id not in chats:
@@ -488,21 +481,27 @@ def main():
     app.add_handler(
         CallbackQueryHandler(
             callbacks,
-            pattern=r"^(lang_|change_language$|about$|stats$|settings$|home$)"
+            pattern=r"^(lang_|change_language$|settings$|home$)"
         )
     )
 
     app.add_handler(
         MessageHandler(
-            filters.TEXT & ~filters.COMMAND & filters.ChatType.PRIVATE,
+            filters.TEXT
+            & ~filters.COMMAND
+            & filters.ChatType.PRIVATE,
             menu_handler
         )
     )
 
     app.add_handler(
         MessageHandler(
-            filters.TEXT & ~filters.COMMAND
-            & (filters.ChatType.GROUP | filters.ChatType.SUPERGROUP),
+            filters.TEXT
+            & ~filters.COMMAND
+            & (
+                filters.ChatType.GROUP
+                | filters.ChatType.SUPERGROUP
+            ),
             collect_messages
         )
     )
@@ -514,3 +513,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+        
