@@ -20,7 +20,7 @@ from telegram.ext import (
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 DB_PATH = os.getenv("DB_PATH", "shovqin.db")
 
-WAIT_TIME = 60
+WAIT_TIME = 4 * 60 * 60
 STARTED_AT = time.monotonic()
 
 
@@ -44,7 +44,7 @@ TEXTS = {
         "selected": "✅ Til o‘zgartirildi!",
         "about": (
             "🎁 KONKURS HAQIDA\n\n"
-            "⏰ Har 1 daqiqada 3-xabar muallifi g‘olib bo‘ladi!\n\n"
+            "⏰ Har 4 soatda 3-xabar muallifi g‘olib bo‘ladi!\n\n"
             "💬 Savol va mulohazalar uchun:\n"
             "@Azizov_11"
         ),
@@ -81,7 +81,7 @@ TEXTS = {
         "selected": "✅ Язык изменён!",
         "about": (
             "🎁 О КОНКУРСЕ\n\n"
-            "⏰ Каждую минуту побеждает автор третьего сообщения!\n\n"
+            "⏰ Каждые 4 часа побеждает автор третьего сообщения!\n\n"
             "💬 Вопросы и предложения:\n"
             "@Azizov_11"
         ),
@@ -115,7 +115,7 @@ TEXTS = {
         "selected": "✅ Language changed!",
         "about": (
             "🎁 ABOUT THE GIVEAWAY\n\n"
-            "⏰ Every minute, the author of the third message wins!\n\n"
+            "⏰ Every 4 hours, the author of the third message wins!\n\n"
             "💬 Questions and suggestions:\n"
             "@Azizov_11"
         ),
@@ -149,7 +149,7 @@ TEXTS = {
         "selected": "✅ Dil değiştirildi!",
         "about": (
             "🎁 ÇEKİLİŞ HAKKINDA\n\n"
-            "⏰ Her dakika üçüncü mesajın sahibi kazanır!\n\n"
+            "⏰ Her 4 saatte bir üçüncü mesajın sahibi kazanır!\n\n"
             "💬 Sorular ve öneriler:\n"
             "@Azizov_11"
         ),
