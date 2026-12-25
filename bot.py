@@ -1,6 +1,5 @@
 
 import os
-import time
 import sqlite3
 import asyncio
 
@@ -46,7 +45,7 @@ TEXTS = {
         "selected": "✅ Til o‘zgartirildi!",
         "about": (
             "🎁 KONKURS HAQIDA\n\n"
-            "⏰ Har 4 soatda uchinchi xabar muallifi g‘olib bo‘ladi!\n\n"
+            "⏰ Har 4 soatda 1 nafar g‘olib aniqlanadi!\n\n"
             "💬 Savol va mulohazalar uchun:\n"
             "@Azizov_11"
         ),
@@ -83,7 +82,7 @@ TEXTS = {
         "selected": "✅ Язык изменён!",
         "about": (
             "🎁 О КОНКУРСЕ\n\n"
-            "⏰ Каждые 4 часа побеждает автор третьего сообщения!\n\n"
+            "⏰ Каждые 4 часа определяется 1 победитель!\n\n"
             "💬 Вопросы и предложения:\n"
             "@Azizov_11"
         ),
@@ -117,7 +116,7 @@ TEXTS = {
         "selected": "✅ Language changed!",
         "about": (
             "🎁 ABOUT THE GIVEAWAY\n\n"
-            "⏰ Every 4 hours, the author of the third message wins!\n\n"
+            "⏰ 1 winner is determined every 4 hours!\n\n"
             "💬 Questions and suggestions:\n"
             "@Azizov_11"
         ),
@@ -151,7 +150,7 @@ TEXTS = {
         "selected": "✅ Dil değiştirildi!",
         "about": (
             "🎁 ÇEKİLİŞ HAKKINDA\n\n"
-            "⏰ Her 4 saatte bir üçüncü mesajın sahibi kazanır!\n\n"
+            "⏰ Her 4 saatte 1 kazanan belirlenir!\n\n"
             "💬 Sorular ve öneriler:\n"
             "@Azizov_11"
         ),
@@ -438,16 +437,19 @@ async def chat_cycle(application, chat_id):
         if not state:
             return
 
-        messages = state["messages"]
+        # Shu davrning birinchi xabarini olish
+        first_message = state["first_message"]
 
-        if len(messages) >= 3:
-            third_message = messages[2]
+        # Keyingi davr uchun hisobni yangilash
+        state["first_message"] = None
 
-            message_id, user_id = third_message
+        if first_message:
+            message_id, user_id = first_message
 
             lang = get_lang(user_id) or "uz"
 
             try:
+                # G‘olibni eski matn bilan tabriklash
                 await application.bot.send_message(
                     chat_id=chat_id,
                     text=TEXTS[lang]["winner"],
@@ -459,14 +461,24 @@ async def chat_cycle(application, chat_id):
             except Exception as error:
                 print("Winner message error:", error)
 
+            try:
+                # G‘olib xabarini avtomatik PIN qilish
+                await application.bot.pin_chat_message(
+                    chat_id=chat_id,
+                    message_id=message_id,
+                    disable_notification=True
+                )
+
+                print("G‘olib xabari PIN qilindi:", message_id)
+
+            except Exception as error:
+                print("PIN error:", error)
+
         else:
             print(
-                "Bu davrda 3 ta xabar bo‘lmadi:",
+                "Bu 4 soat ichida xabar yozilmadi:",
                 chat_id
             )
-
-        # Keyingi 4 soat uchun hisobni yangilash
-        messages.clear()
 
 
 async def collect_messages(
@@ -493,7 +505,7 @@ async def collect_messages(
 
     if chat.id not in chats:
         chats[chat.id] = {
-            "messages": [],
+            "first_message": None,
             "task": None,
         }
 
@@ -503,10 +515,17 @@ async def collect_messages(
 
     state = chats[chat.id]
 
-    # Har davrdagi dastlabki 3 ta xabarni saqlash
-    if len(state["messages"]) < 3:
-        state["messages"].append(
-            (message.message_id, user.id)
+    # Faqat birinchi xabar muallifini saqlash
+    if state["first_message"] is None:
+        state["first_message"] = (
+            message.message_id,
+            user.id
+        )
+
+        print(
+            "Birinchi xabar saqlandi:",
+            user.id,
+            message.message_id
         )
 
 
