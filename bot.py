@@ -426,54 +426,79 @@ async def callbacks(
 
 # GIVEAWAY SYSTEM
 
+async def announce_winner(application, chat_id, first_message):
+    if not first_message:
+        return
+
+    message_id, user_id = first_message
+    lang = get_lang(user_id) or "uz"
+
+    try:
+        # Tabrik g'olibning xabariga reply bo'ladi
+        sent_message = await application.bot.send_message(
+            chat_id=chat_id,
+            text=TEXTS[lang]["winner"],
+            reply_to_message_id=message_id
+        )
+
+        print("G'olib aniqlandi:", user_id, message_id)
+
+    except Exception as error:
+        print("Winner message error:", error)
+        return
+
+    try:
+        # FAQAT BOTNING TABRIK XABARI PIN QILINADI
+        await application.bot.pin_chat_message(
+            chat_id=chat_id,
+            message_id=sent_message.message_id,
+            disable_notification=True
+        )
+
+        print(
+            "Botning tabrik xabari PIN qilindi:",
+            sent_message.message_id
+        )
+
+    except Exception as error:
+        print("PIN error:", error)
+
+
 async def chat_cycle(application, chat_id):
     chats = application.bot_data["chats"]
 
     while True:
-        await asyncio.sleep(WAIT_TIME)
-
         state = chats.get(chat_id)
 
         if not state:
             return
 
-        # Shu davrning birinchi xabarini olish
-        first_message = state["first_message"]
+        async with state["lock"]:
+            deadline = state["deadline"]
+            remaining = (
+                deadline - asyncio.get_running_loop().time()
+            )
 
-        # Keyingi davr uchun hisobni yangilash
-        state["first_message"] = None
+        await asyncio.sleep(max(0, remaining))
+
+        async with state["lock"]:
+            now = asyncio.get_running_loop().time()
+
+            if now < state["deadline"]:
+                continue
+
+            first_message = state["first_message"]
+
+            # Yangi 4 soatlik davr
+            state["first_message"] = None
+            state["deadline"] = now + WAIT_TIME
 
         if first_message:
-            message_id, user_id = first_message
-
-            lang = get_lang(user_id) or "uz"
-
-            try:
-                # G‘olibni eski matn bilan tabriklash
-                await application.bot.send_message(
-                    chat_id=chat_id,
-                    text=TEXTS[lang]["winner"],
-                    reply_to_message_id=message_id
-                )
-
-                print("G‘olib aniqlandi:", user_id)
-
-            except Exception as error:
-                print("Winner message error:", error)
-
-            try:
-                # G‘olib xabarini avtomatik PIN qilish
-                await application.bot.pin_chat_message(
-                    chat_id=chat_id,
-                    message_id=message_id,
-                    disable_notification=True
-                )
-
-                print("G‘olib xabari PIN qilindi:", message_id)
-
-            except Exception as error:
-                print("PIN error:", error)
-
+            await announce_winner(
+                application,
+                chat_id,
+                first_message
+            )
         else:
             print(
                 "Bu 4 soat ichida xabar yozilmadi:",
@@ -502,10 +527,13 @@ async def collect_messages(
         return
 
     chats = context.application.bot_data["chats"]
+    loop = asyncio.get_running_loop()
 
     if chat.id not in chats:
         chats[chat.id] = {
             "first_message": None,
+            "deadline": loop.time() + WAIT_TIME,
+            "lock": asyncio.Lock(),
             "task": None,
         }
 
@@ -514,18 +542,40 @@ async def collect_messages(
         )
 
     state = chats[chat.id]
+    expired_winner = None
 
-    # Faqat birinchi xabar muallifini saqlash
-    if state["first_message"] is None:
-        state["first_message"] = (
-            message.message_id,
-            user.id
-        )
+    async with state["lock"]:
+        now = loop.time()
 
-        print(
-            "Birinchi xabar saqlandi:",
-            user.id,
-            message.message_id
+        if now >= state["deadline"]:
+            expired_winner = state["first_message"]
+
+            # Yangi davrning birinchi xabari
+            state["first_message"] = (
+                message.message_id,
+                user.id
+            )
+            state["deadline"] = now + WAIT_TIME
+
+            print("Yangi davr boshlandi:", user.id)
+
+        elif state["first_message"] is None:
+            state["first_message"] = (
+                message.message_id,
+                user.id
+            )
+
+            print(
+                "Birinchi xabar saqlandi:",
+                user.id,
+                message.message_id
+            )
+
+    if expired_winner:
+        await announce_winner(
+            context.application,
+            chat.id,
+            expired_winner
         )
 
 
