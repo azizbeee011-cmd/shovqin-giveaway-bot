@@ -43,10 +43,22 @@ TEXTS = {
         "choose": "🌐 Iltimos, tilni tanlang:",
         "selected": "✅ Til o‘zgartirildi!",
         "about": (
-            "🎁 KONKURS HAQIDA\n\n"
-            "⏰ Har 4 soatda 3-xabar muallifi g‘olib bo‘ladi!\n\n"
-            "💬 Savol va mulohazalar uchun:\n"
-            "@Azizov_11"
+            "🤖 SHOVQIN BOT — BOT HAQIDA TO‘LIQ MA'LUMOT\n\n"
+            "👤 Ushbu bot @Azizov_11 tomonidan yaratilgan.\n\n"
+            "📌 Bot nima vazifani bajaradi?\n\n"
+            "Shovqin bot — Telegram guruhlari uchun maxsus yaratilgan konkurs boti. Botni o‘z guruhingizga qo‘shib, admin huquqlarini berganingizdan so‘ng, u avtomatik ravishda ishlashni boshlaydi.\n\n"
+            "⚙️ Bot qanday ishlaydi?\n\n"
+            "1️⃣ Bot guruhga qo‘shilib, kerakli admin huquqlari beriladi.\n\n"
+            "2️⃣ Bot har 4 soatda bitta g‘olibni aniqlaydi.\n\n"
+            "3️⃣ Har 4 soatlik muddat tugagach, guruhda birinchi bo‘lib yozilgan mos xabar egasi g‘olib hisoblanadi.\n\n"
+            "4️⃣ Bot g‘olibning xabariga javob beradi va uni tabriklaydi.\n\n"
+            "5️⃣ G‘olibning xabari avtomatik tarzda mahkamlanadi (PIN qilinadi).\n\n"
+            "6️⃣ Shundan so‘ng yangi 4 soatlik bosqich boshlanadi.\n\n"
+            "7️⃣ Sovg‘ani guruhning egasi yoki sponsori tashlab beradi.\n\n"
+            "🎁 Sovrin: G‘olibga Ayiqcha 🧸 sovg‘asi beriladi.\n\n"
+            "❗ Eslatma: Botning to‘g‘ri ishlashi uchun unga guruhda kerakli admin huquqlarini berish lozim.\n\n"
+            "🔥 Guruhingizda faollikni oshiring va ishtirokchilarga Ayiqcha yutib olish imkoniyatini yarating!\n\n"
+            "SHOVQIN BOT — faollik va sovg‘alar bir joyda!"
         ),
         "stats": (
             "👥 Botimizdan foydalangan "
@@ -519,3 +531,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
