@@ -20,7 +20,8 @@ from telegram.ext import (
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 DB_PATH = os.getenv("DB_PATH", "shovqin.db")
 
-WAIT_TIME = 4 * 60 * 60
+# VAQTINCHA TEST REJIMI
+WAIT_TIME = 10
 STARTED_AT = time.monotonic()
 
 
@@ -46,18 +47,18 @@ TEXTS = {
             "🤖 SHOVQIN BOT — BOT HAQIDA TO‘LIQ MA'LUMOT\n\n"
             "👤 Ushbu bot @Azizov_11 tomonidan yaratilgan.\n\n"
             "📌 Bot nima vazifani bajaradi?\n\n"
-            "Shovqin bot — Telegram guruhlari uchun maxsus yaratilgan konkurs boti. Botni o‘z guruhingizga qo‘shib, admin huquqlarini berganingizdan so‘ng, u avtomatik ravishda ishlashni boshlaydi.\n\n"
+            "Shovqin bot — Telegram guruhlari uchun maxsus yaratilgan konkurs boti.\n\n"
             "⚙️ Bot qanday ishlaydi?\n\n"
             "1️⃣ Bot guruhga qo‘shilib, kerakli admin huquqlari beriladi.\n\n"
-            "2️⃣ Bot har 4 soatda bitta g‘olibni aniqlaydi.\n\n"
-            "3️⃣ Har 4 soatlik muddat tugagach, guruhda birinchi bo‘lib yozilgan mos xabar egasi g‘olib hisoblanadi.\n\n"
+            "2️⃣ Bot har 10 sekundda bitta g‘olibni aniqlaydi.\n\n"
+            "3️⃣ Muddat tugagach, guruhda birinchi bo‘lib yozilgan mos xabar egasi g‘olib hisoblanadi.\n\n"
             "4️⃣ Bot g‘olibning xabariga javob beradi va uni tabriklaydi.\n\n"
-            "5️⃣ G‘olibning xabari avtomatik tarzda mahkamlanadi (PIN qilinadi).\n\n"
-            "6️⃣ Shundan so‘ng yangi 4 soatlik bosqich boshlanadi.\n\n"
-            "7️⃣ Sovg‘ani guruhning egasi yoki sponsori tashlab beradi.\n\n"
-            "🎁 Sovrin: G‘olibga Ayiqcha 🧸 sovg‘asi beriladi.\n\n"
+            "5️⃣ G‘olibning xabari avtomatik tarzda PIN qilinadi.\n\n"
+            "6️⃣ Shundan so‘ng yangi 10 sekundlik bosqich boshlanadi.\n\n"
+            "7️⃣ Sovg‘ani guruh egasi yoki sponsori taqdim etadi.\n\n"
+            "🎁 Sovrin: Ayiqcha 🧸\n\n"
             "❗ Eslatma: Botning to‘g‘ri ishlashi uchun unga guruhda kerakli admin huquqlarini berish lozim.\n\n"
-            "🔥 Guruhingizda faollikni oshiring va ishtirokchilarga Ayiqcha yutib olish imkoniyatini yarating!\n\n"
+            "🔥 Guruhingizda faollikni oshiring va Ayiqcha yutib olish imkoniyatiga ega bo‘ling!\n\n"
             "SHOVQIN BOT — faollik va sovg‘alar bir joyda!"
         ),
         "stats": (
@@ -73,9 +74,9 @@ TEXTS = {
         "change_language": "🌐 Tilni o‘zgartirish",
         "winner": (
             "🎉 Tabriklaymiz! 🎁\n"
-            "Siz @Azizov_11 tomonidan Ayiqcha 🧸 yutib oldingiz!\n\n"
+            "Siz Ayiqcha 🧸 yutib oldingiz!\n\n"
             "✅ Sovg‘a amalda.\n"
-            "💬 Savol va mulohazalar uchun: @Azizov_11\n\n"
+            "💬 Savol va mulohazalar va takliflar uchun: @Azizov_11\n\n"
             "‼️ Chatda xabarlar yozing va siz ham ayiqcha "
             "yutib olish imkoniyatiga ega bo‘ling! 🧸\n\n"
             "✅ Bu yerda sizning reklamangiz bo‘lishi mumkin edi ✅"
@@ -93,7 +94,8 @@ TEXTS = {
         "selected": "✅ Язык изменён!",
         "about": (
             "🎁 О КОНКУРСЕ\n\n"
-            "⏰ Каждые 4 часа побеждает автор третьего сообщения!\n\n"
+            "⏰ Каждые 10 секунд определяется один победитель.\n"
+            "Первое подходящее сообщение после окончания интервала побеждает.\n\n"
             "💬 Вопросы и предложения:\n"
             "@Azizov_11"
         ),
@@ -107,7 +109,7 @@ TEXTS = {
         "change_language": "🌐 Изменить язык",
         "winner": (
             "🎉 Поздравляем! 🎁\n"
-            "Вы выиграли Мишку 🧸 от @Azizov_11!\n\n"
+            "Вы выиграли Мишку 🧸!\n\n"
             "✅ Подарок действителен.\n"
             "💬 Вопросы и предложения: @Azizov_11\n\n"
             "‼️ Пишите сообщения в чате, и у вас тоже "
@@ -127,7 +129,8 @@ TEXTS = {
         "selected": "✅ Language changed!",
         "about": (
             "🎁 ABOUT THE GIVEAWAY\n\n"
-            "⏰ Every 4 hours, the author of the third message wins!\n\n"
+            "⏰ One winner is selected every 10 seconds.\n"
+            "The first eligible message after the interval wins.\n\n"
             "💬 Questions and suggestions:\n"
             "@Azizov_11"
         ),
@@ -141,7 +144,7 @@ TEXTS = {
         "change_language": "🌐 Change language",
         "winner": (
             "🎉 Congratulations! 🎁\n"
-            "You won a Teddy Bear 🧸 from @Azizov_11!\n\n"
+            "You won a Teddy Bear 🧸!\n\n"
             "✅ Your gift is confirmed.\n"
             "💬 Questions and suggestions: @Azizov_11\n\n"
             "‼️ Send messages in the chat for a chance "
@@ -161,7 +164,8 @@ TEXTS = {
         "selected": "✅ Dil değiştirildi!",
         "about": (
             "🎁 ÇEKİLİŞ HAKKINDA\n\n"
-            "⏰ Her 4 saatte bir üçüncü mesajın sahibi kazanır!\n\n"
+            "⏰ Her 10 saniyede bir kazanan belirlenir.\n"
+            "Süre bittikten sonraki ilk uygun mesajın sahibi kazanır.\n\n"
             "💬 Sorular ve öneriler:\n"
             "@Azizov_11"
         ),
@@ -175,7 +179,7 @@ TEXTS = {
         "change_language": "🌐 Dili değiştir",
         "winner": (
             "🎉 Tebrikler! 🎁\n"
-            "@Azizov_11 tarafından bir Ayıcık 🧸 kazandınız!\n\n"
+            "Bir Ayıcık 🧸 kazandınız!\n\n"
             "✅ Hediyeniz onaylandı.\n"
             "💬 Sorular ve öneriler: @Azizov_11\n\n"
             "‼️ Sohbette mesajlar yazın ve siz de "
@@ -269,8 +273,6 @@ def language_keyboard():
         ],
     ])
 
-
-# MAIN INLINE MENU
 
 def main_keyboard(lang):
     t = TEXTS[lang]
@@ -461,34 +463,35 @@ async def collect_messages(
     if chat.id not in chats:
         chats[chat.id] = {
             "deadline": STARTED_AT + WAIT_TIME,
-            "count": 0,
         }
 
     state = chats[chat.id]
 
+    # Muddat tugamagan bo‘lsa, kutamiz
     if now < state["deadline"]:
-        return
-
-    state["count"] += 1
-
-    if state["count"] < 3:
         return
 
     lang = get_lang(user.id) or "uz"
 
     try:
+        # Birinchi mos xabar egasi g‘olib
         await message.reply_text(
             TEXTS[lang]["winner"]
         )
 
+        # G‘olibning aynan o‘z xabarini PIN qilish
+        try:
+            await message.pin()
+        except Exception as pin_error:
+            print("PIN error:", pin_error)
+
+        # Keyingi bosqich boshlanadi
         chats[chat.id] = {
-            "deadline": now + WAIT_TIME,
-            "count": 0,
+            "deadline": time.monotonic() + WAIT_TIME,
         }
 
     except Exception as error:
         print("Winner message error:", error)
-        state["count"] = 2
 
 
 # MAIN
@@ -531,4 +534,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
