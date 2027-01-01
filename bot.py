@@ -20,8 +20,15 @@ from telegram.ext import (
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 DB_PATH = os.getenv("DB_PATH", "shovqin.db")
 
-WAIT_TIME = 4 * 60 * 60
-STARTED_AT = time.monotonic()
+# Vaqtinchalik reklama rejimi: 10 sekund
+# Keyinchalik 4 soatga qaytaramiz.
+WAIT_TIME = 10
+
+# Ayiqcha rasmi
+WINNER_IMAGE_PATH = os.getenv(
+    "WINNER_IMAGE_PATH",
+    "winner.png"
+)
 
 
 LANGUAGES = {
@@ -46,18 +53,26 @@ TEXTS = {
             "🤖 SHOVQIN BOT — BOT HAQIDA TO‘LIQ MA'LUMOT\n\n"
             "👤 Ushbu bot @Azizov_11 tomonidan yaratilgan.\n\n"
             "📌 Bot nima vazifani bajaradi?\n\n"
-            "Shovqin bot — Telegram guruhlari uchun maxsus yaratilgan konkurs boti. Botni o‘z guruhingizga qo‘shib, admin huquqlarini berganingizdan so‘ng, u avtomatik ravishda ishlashni boshlaydi.\n\n"
+            "Shovqin bot — Telegram guruhlari uchun "
+            "maxsus yaratilgan konkurs boti.\n\n"
             "⚙️ Bot qanday ishlaydi?\n\n"
-            "1️⃣ Bot guruhga qo‘shilib, kerakli admin huquqlari beriladi.\n\n"
-            "2️⃣ Bot har 4 soatda bitta g‘olibni aniqlaydi.\n\n"
-            "3️⃣ Har 4 soatlik muddat tugagach, guruhda birinchi bo‘lib yozilgan mos xabar egasi g‘olib hisoblanadi.\n\n"
-            "4️⃣ Bot g‘olibning xabariga javob beradi va uni tabriklaydi.\n\n"
-            "5️⃣ Tabrik xabari avtomatik tarzda PIN qilinadi.\n\n"
-            "6️⃣ Shundan so‘ng yangi 4 soatlik bosqich boshlanadi.\n\n"
-            "7️⃣ Sovg‘ani guruhning egasi yoki sponsori tashlab beradi.\n\n"
-            "🎁 Sovrin: G‘olibga Ayiqcha 🧸 sovg‘asi beriladi.\n\n"
-            "❗ Eslatma: Botning to‘g‘ri ishlashi uchun unga guruhda kerakli admin huquqlarini berish lozim.\n\n"
-            "🔥 Guruhingizda faollikni oshiring va ishtirokchilarga Ayiqcha yutib olish imkoniyatini yarating!\n\n"
+            "1️⃣ Bot guruhga qo‘shilib, kerakli admin "
+            "huquqlari beriladi.\n\n"
+            "2️⃣ Hozircha har 10 sekundda bitta "
+            "g‘olib aniqlanadi.\n\n"
+            "3️⃣ Har bir muddat tugagach, guruhda "
+            "birinchi bo‘lib yozilgan mos xabar egasi "
+            "g‘olib hisoblanadi.\n\n"
+            "4️⃣ Bot g‘olibning xabariga javob beradi "
+            "va uni tabriklaydi.\n\n"
+            "5️⃣ Tabrik xabari avtomatik PIN qilinadi.\n\n"
+            "6️⃣ Shundan so‘ng yangi 10 sekundlik "
+            "bosqich boshlanadi.\n\n"
+            "7️⃣ Sovg‘ani guruh egasi yoki sponsori beradi.\n\n"
+            "🎁 Sovrin: Ayiqcha 🧸\n\n"
+            "❗ Bot to‘g‘ri ishlashi uchun unga guruhda "
+            "kerakli admin huquqlarini bering.\n\n"
+            "🔥 Guruhingizda faol bo‘ling va Ayiqcha yutib oling!\n\n"
             "SHOVQIN BOT — faollik va sovg‘alar bir joyda!"
         ),
         "settings": "⚙️ Sozlamalar bo‘limi",
@@ -66,15 +81,6 @@ TEXTS = {
         "language_btn": "🌐 Tilni o‘zgartirish",
         "back": "🔙 Orqaga",
         "change_language": "🌐 Tilni o‘zgartirish",
-        "winner": (
-            "🎉 Tabriklaymiz! 🎁\n"
-            "Siz Ayiqcha 🧸 yutib oldingiz!\n\n"
-            "✅ Sovg‘a amalda.\n"
-            "💬 Savol va mulohazalar va takliflar uchun: @Azizov_11\n\n"
-            "‼️ Chatda xabarlar yozing va siz ham ayiqcha "
-            "yutib olish imkoniyatiga ega bo‘ling! 🧸\n\n"
-            "✅ Bu yerda sizning reklamangiz bo‘lishi mumkin edi ✅"
-        ),
     },
 
     "ru": {
@@ -88,8 +94,10 @@ TEXTS = {
         "selected": "✅ Язык изменён!",
         "about": (
             "🎁 О КОНКУРСЕ\n\n"
-            "⏰ Каждые 4 часа определяется один победитель.\n"
-            "Первое подходящее сообщение после окончания интервала становится победным.\n\n"
+            "⏰ Временно один победитель определяется "
+            "каждые 10 секунд.\n"
+            "Первое подходящее сообщение после окончания "
+            "интервала становится победным.\n\n"
             "💬 Вопросы и предложения:\n"
             "@Azizov_11"
         ),
@@ -99,15 +107,6 @@ TEXTS = {
         "language_btn": "🌐 Изменить язык",
         "back": "🔙 Назад",
         "change_language": "🌐 Изменить язык",
-        "winner": (
-            "🎉 Поздравляем! 🎁\n"
-            "Вы выиграли Мишку 🧸!\n\n"
-            "✅ Подарок действителен.\n"
-            "💬 Вопросы и предложения: @Azizov_11\n\n"
-            "‼️ Пишите сообщения в чате, и у вас тоже "
-            "появится возможность выиграть мишку! 🧸\n\n"
-            "✅ Здесь могла быть ваша реклама ✅"
-        ),
     },
 
     "en": {
@@ -121,7 +120,8 @@ TEXTS = {
         "selected": "✅ Language changed!",
         "about": (
             "🎁 ABOUT THE GIVEAWAY\n\n"
-            "⏰ One winner is selected every 4 hours.\n"
+            "⏰ Temporarily, one winner is selected "
+            "every 10 seconds.\n"
             "The first eligible message after the interval wins.\n\n"
             "💬 Questions and suggestions:\n"
             "@Azizov_11"
@@ -132,15 +132,6 @@ TEXTS = {
         "language_btn": "🌐 Change language",
         "back": "🔙 Back",
         "change_language": "🌐 Change language",
-        "winner": (
-            "🎉 Congratulations! 🎁\n"
-            "You won a Teddy Bear 🧸!\n\n"
-            "✅ Your gift is confirmed.\n"
-            "💬 Questions and suggestions: @Azizov_11\n\n"
-            "‼️ Send messages in the chat for a chance "
-            "to win a teddy bear! 🧸\n\n"
-            "✅ Your advertisement could be here ✅"
-        ),
     },
 
     "tr": {
@@ -154,7 +145,8 @@ TEXTS = {
         "selected": "✅ Dil değiştirildi!",
         "about": (
             "🎁 ÇEKİLİŞ HAKKINDA\n\n"
-            "⏰ Her 4 saatte bir kazanan belirlenir.\n"
+            "⏰ Geçici olarak her 10 saniyede "
+            "bir kazanan belirlenir.\n"
             "Süre bittikten sonraki ilk uygun mesajın sahibi kazanır.\n\n"
             "💬 Sorular ve öneriler:\n"
             "@Azizov_11"
@@ -165,15 +157,6 @@ TEXTS = {
         "language_btn": "🌐 Dili değiştir",
         "back": "🔙 Geri",
         "change_language": "🌐 Dili değiştir",
-        "winner": (
-            "🎉 Tebrikler! 🎁\n"
-            "Bir Ayıcık 🧸 kazandınız!\n\n"
-            "✅ Hediyeniz onaylandı.\n"
-            "💬 Sorular ve öneriler: @Azizov_11\n\n"
-            "‼️ Sohbette mesajlar yazın ve siz de "
-            "oyuncak ayı kazanma şansı yakalayın! 🧸\n\n"
-            "✅ Burada reklamınız olabilirdi ✅"
-        ),
     },
 }
 
@@ -404,6 +387,66 @@ async def callbacks(
         )
 
 
+# WINNER MESSAGE
+
+def get_winner_caption(user, lang):
+    if user.username:
+        name = f"@{user.username}"
+    else:
+        name = user.full_name
+
+    if lang == "ru":
+        return (
+            "🎉 Поздравляем! 🎁\n\n"
+            f"{name}, вы выиграли Мишку 🧸 "
+            "за активность в чате!\n\n"
+            "🎯 Шанс на победу: 0.81%\n\n"
+            "✅ Подарок действителен.\n\n"
+            "💬 Вопросы, предложения и отзывы: @Azizov_11\n\n"
+            "‼️ Пишите сообщения в чате, и у вас тоже "
+            "появится возможность выиграть Мишку! 🧸\n\n"
+            "✅ Здесь могла быть ваша реклама!"
+        )
+
+    if lang == "en":
+        return (
+            "🎉 Congratulations! 🎁\n\n"
+            f"{name}, you won a Teddy Bear 🧸 "
+            "for being active in the chat!\n\n"
+            "🎯 Winning chance: 0.81%\n\n"
+            "✅ Gift confirmed.\n\n"
+            "💬 Questions, suggestions and feedback: @Azizov_11\n\n"
+            "‼️ Send messages in the chat for a chance "
+            "to win a Teddy Bear too! 🧸\n\n"
+            "✅ Your advertisement could be here!"
+        )
+
+    if lang == "tr":
+        return (
+            "🎉 Tebrikler! 🎁\n\n"
+            f"{name}, sohbette aktif olduğunuz için "
+            "bir Ayıcık 🧸 kazandınız!\n\n"
+            "🎯 Kazanma şansı: 0.81%\n\n"
+            "✅ Hediyeniz onaylandı.\n\n"
+            "💬 Sorular, öneriler ve görüşler: @Azizov_11\n\n"
+            "‼️ Sohbette mesaj yazın ve siz de "
+            "Ayıcık kazanma fırsatı yakalayın! 🧸\n\n"
+            "✅ Burada reklamınız olabilirdi!"
+        )
+
+    return (
+        "🎉 Tabriklaymiz! 🎁\n\n"
+        f"{name} Siz Ayiqcha 🧸 yutib oldingiz, "
+        "chatda faol bo‘lganingiz uchun!\n\n"
+        "🎯 Yutib olish imkoniyati: 0.81%\n\n"
+        "✅ Sovg‘a amalda.\n\n"
+        "💬 Savol, taklif va mulohazalar uchun: @Azizov_11\n\n"
+        "‼️ Chatda xabar yozing va siz ham Ayiqcha "
+        "yutib olish imkoniyatiga ega bo‘ling! 🧸\n\n"
+        "✅ Bu yerda sizning reklamangiz bo‘lishi mumkin edi!"
+    )
+
+
 # GIVEAWAY SYSTEM
 
 async def collect_messages(
@@ -429,35 +472,52 @@ async def collect_messages(
 
     now = time.monotonic()
 
+    # Har bir guruh uchun alohida vaqt
     if chat.id not in chats:
         chats[chat.id] = {
-            "deadline": STARTED_AT + WAIT_TIME,
+            "deadline": now + WAIT_TIME,
         }
+        return
 
     state = chats[chat.id]
 
-    # 4 soatlik muddat tugashini kutamiz
+    # Muddat hali tugamagan bo‘lsa, kutamiz
     if now < state["deadline"]:
         return
 
     lang = get_lang(user.id) or "uz"
+    caption = get_winner_caption(user, lang)
 
     try:
-        # G‘olibga tabrik xabarini yuborish
-        sent = await message.reply_text(
-            TEXTS[lang]["winner"]
-        )
+        # Rasm bilan tabrik yuborish
+        if os.path.isfile(WINNER_IMAGE_PATH):
+            with open(WINNER_IMAGE_PATH, "rb") as photo:
+                sent = await message.reply_photo(
+                    photo=photo,
+                    caption=caption
+                )
+        else:
+            print(
+                f"Winner image topilmadi: "
+                f"{WINNER_IMAGE_PATH}"
+            )
+            sent = await message.reply_text(caption)
 
-        # Aynan tabrik xabarini PIN qilish
+        # Tabrik xabarini PIN qilish
         try:
             await sent.pin()
         except Exception as pin_error:
             print("PIN error:", pin_error)
 
-        # Yangi 4 soatlik bosqich
+        # Keyingi 10 sekundlik bosqich
         chats[chat.id] = {
             "deadline": time.monotonic() + WAIT_TIME,
         }
+
+        print(
+            f"Winner: {user.id} | "
+            f"Chat: {chat.id}"
+        )
 
     except Exception as error:
         print("Winner message error:", error)
@@ -472,15 +532,24 @@ def main():
     init_db()
 
     app = ApplicationBuilder().token(BOT_TOKEN).build()
+
     app.bot_data["chats"] = {}
 
-    app.add_handler(CommandHandler("start", start))
-    app.add_handler(CommandHandler("language", language_command))
+    app.add_handler(
+        CommandHandler("start", start)
+    )
+
+    app.add_handler(
+        CommandHandler("language", language_command)
+    )
 
     app.add_handler(
         CallbackQueryHandler(
             callbacks,
-            pattern=r"^(lang_(uz|ru|en|tr)|about|settings|change_language|home)$"
+            pattern=(
+                r"^(lang_(uz|ru|en|tr)|"
+                r"about|settings|change_language|home)$"
+            )
         )
     )
 
@@ -497,6 +566,7 @@ def main():
     )
 
     print("SHOVQIN GIVEAWAY BOT ISHGA TUSHDI!")
+    print("WINNER INTERVAL: 10 SECONDS")
 
     app.run_polling()
 
